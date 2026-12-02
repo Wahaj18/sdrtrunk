@@ -76,7 +76,6 @@ import io.github.dsheirer.source.heartbeat.IHeartbeatListener;
 import io.github.dsheirer.source.heartbeat.IHeartbeatProvider;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -328,7 +327,16 @@ public class ProcessingChain implements Listener<ChannelEvent>
      */
     public List<Module> getModules()
     {
-        return Collections.unmodifiableList(mModules);
+        mModuleLock.lock();
+
+        try
+        {
+            return List.copyOf(mModules);
+        }
+        finally
+        {
+            mModuleLock.unlock();
+        }
     }
 
     /**
